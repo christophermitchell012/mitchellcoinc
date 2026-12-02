@@ -6,7 +6,7 @@ Interactive, standalone public-data maps for weather, wildfire, earthquakes, dro
 
 Browse: https://mitchellcoinc.com/maps/
 
-The collection contains Maps 00 through 95:
+The collection contains Maps 00 through 96:
 
 - 00 WildfireWatch
 - 01 Flash Flood & River Flood Risk
@@ -104,6 +104,7 @@ The collection contains Maps 00 through 95:
 - 93 U.S. Veteran Population by County
 - 94 U.S. Older Adult Population by County
 - 95 U.S. Foreign-Born Population by County
+- 96 U.S. Race and Ethnicity Population by County
 
 ## Repository architecture
 
@@ -243,6 +244,7 @@ Assign each passing candidate the lowest unused map number after checking the pu
 - **Map 93:** U.S. Census Bureau 2020–2024 ACS 5-year table B21001, joined to the 2024 1:20,000,000 county cartographic boundary file and stored as a dated same-origin snapshot. The map contains 3,222 counties or county equivalents in the 50 states, D.C. and Puerto Rico. It reports civilian veterans age 18 and over, veteran share of the civilian adult population, the published 90% count margin of error, and relative count margin of error. It is not VA enrollment, benefit eligibility, active-duty or reserve status, disability status, an individual record or a current headcount. See `data/map93-source-license.md`.
 - **Map 94:** U.S. Census Bureau 2020–2024 ACS 5-year table B01001, joined to the 2024 1:20,000,000 county cartographic boundary file and stored as a dated same-origin snapshot. The map contains 3,222 counties or county equivalents in the 50 states, D.C. and Puerto Rico. It reports age-65-and-over and age-85-and-over counts and their derived shares of total population. It is not a current headcount, forecast, retirement, disability, health, care-need, eligibility or individual-status dataset; margins of error are not displayed. See `data/map94-source-license.md`.
 - **Map 95:** U.S. Census Bureau 2020–2024 ACS 5-year table B05002, joined to the 2024 1:20,000,000 county cartographic boundary file and stored as a dated same-origin snapshot. The map contains 3,222 counties or county equivalents in the 50 states, D.C. and Puerto Rico. It reports foreign-born counts and shares plus naturalized-citizen and not-a-U.S.-citizen shares within the foreign-born population. The citizenship response categories do not determine immigration status, lawful presence or eligibility; the map is not a current headcount or individual record, and margins of error are not displayed. See `data/map95-source-license.md`.
+- **Map 96:** U.S. Census Bureau 2020–2024 ACS 5-year table B03002, joined to the 2024 1:20,000,000 county cartographic boundary file and stored as a dated same-origin snapshot. The map contains 3,222 counties or county equivalents in the 50 states, D.C. and Puerto Rico. It compares Hispanic or Latino population share and selected non-Hispanic race-alone or multiracial population shares. Race and Hispanic origin are separate self-identification concepts, the five displayed groups are not every published category, and the map is not a current headcount or individual record; margins of error are not displayed. See `data/map96-source-license.md`.
 
 ## Site/search files
 
