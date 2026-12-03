@@ -804,7 +804,7 @@ See LICENSE and data-sources-licenses.html.
           anonymous ArcGIS feature service instead. HMS smoke is
           satellite-observed column smoke, not a guaranteed surface
           concentration. No API key or NASA FIRMS MAP_KEY endpoint is used.
-          Basemaps: USGS Imagery Topo, USGS Topo, USGS Shaded Relief,
+          Basemaps: USGS Topo, USGS Shaded Relief,
           OpenStreetMap, OpenTopoMap, and NASA GIBS Blue Marble.
         </p>
         <div class="copy">
@@ -876,6 +876,7 @@ See LICENSE and data-sources-licenses.html.
             (c) =>
               ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" })[c],
           );
+      const P = new URLSearchParams(location.search);
       const map = L.map("map", { preferCanvas: true }).fitBounds([
           [25.8, -106.7],
           [36.6, -93.5],
@@ -948,7 +949,12 @@ See LICENSE and data-sources-licenses.html.
       function init() {
         let a = $("area");
         S.forEach((s, i) => a.add(new Option(s[0], i)));
-        a.value = S.findIndex((x) => x[1] == "TX");
+        let sp = (P.get("state") || "").trim().toLowerCase(),
+          si = S.findIndex(
+            (x) => x[1].toLowerCase() == sp || x[0].toLowerCase() == sp,
+          );
+        a.value = si >= 0 ? si : S.findIndex((x) => x[1] == "TX");
+        if (si >= 0 && S[si][1] != "TX") map.fitBounds(bounds());
         a.onchange = () => {
           map.fitBounds(bounds());
           loadAll(true);
@@ -956,18 +962,12 @@ See LICENSE and data-sources-licenses.html.
         let b = $("base"),
           B = [
             [
-              "USGS Imagery Topo",
-              "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryTopo/MapServer/tile/{z}/{y}/{x}",
-              "USGS The National Map",
-              16,
-              0,
-            ],
-            [
               "USGS Topo",
               "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}",
               "USGS The National Map",
               16,
               1,
+              "usgs-topo",
             ],
             [
               "USGS Shaded Relief",
@@ -975,6 +975,7 @@ See LICENSE and data-sources-licenses.html.
               "USGS The National Map",
               15,
               1,
+              "usgs-relief",
             ],
             [
               "OpenStreetMap",
@@ -982,6 +983,7 @@ See LICENSE and data-sources-licenses.html.
               "&copy; OpenStreetMap contributors",
               18,
               1,
+              "osm",
             ],
             [
               "OpenTopoMap",
@@ -989,6 +991,7 @@ See LICENSE and data-sources-licenses.html.
               "&copy; OpenTopoMap, &copy; OpenStreetMap contributors",
               16,
               1,
+              "opentopo",
             ],
             [
               "NASA GIBS Blue Marble",
@@ -996,12 +999,13 @@ See LICENSE and data-sources-licenses.html.
               "NASA EOSDIS GIBS",
               8,
               0,
+              "nasa",
             ],
           ];
         B.forEach((x, i) => b.add(new Option(x[0], i)));
         function set() {
           if (base) map.removeLayer(base);
-          let x = B[+b.value || 0];
+          let x = B[+b.value];
           base = L.tileLayer(x[1], {
             maxZoom: 19,
             maxNativeZoom: x[3],
@@ -1011,6 +1015,8 @@ See LICENSE and data-sources-licenses.html.
           document.body.classList.toggle("dim", !!x[4]);
         }
         b.onchange = set;
+        let bi = B.findIndex((x) => x[5] == (P.get("basemap") || "").toLowerCase());
+        b.value = bi >= 0 ? bi : B.findIndex((x) => x[5] == "osm");
         set();
         [
           ["tsm", smL],
@@ -1023,6 +1029,16 @@ See LICENSE and data-sources-licenses.html.
             ($(id).onchange = (e) =>
               e.target.checked ? l.addTo(map) : map.removeLayer(l)),
         );
+        if (P.has("layers")) {
+          let LK = { smoke: "tsm", fires: "tfi", pm25: "tpm", wind: "twi", svi: "tsv" },
+            raw = (P.get("layers") || "").toLowerCase().split(",").map((x) => x.trim()),
+            want = raw.filter((x) => LK[x]);
+          if (want.length || raw.every((x) => !x || x == "none"))
+            Object.entries(LK).forEach(([k, id]) => {
+              $(id).checked = want.includes(k);
+              $(id).onchange({ target: $(id) });
+            });
+        }
         $("refresh").onclick = () => loadAll(true);
       }
       async function fetchR(url, opt = {}, tries = 3) {
