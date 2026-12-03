@@ -593,6 +593,7 @@ See LICENSE and data-sources-licenses.html.
   <body>
     <header><a class="collection-home" href="index.html">MitchellCo Interactive Data Maps</a>
       <img class="map-title-icon" src="assets/icons/b3018acbb037516f.svg" alt="" aria-hidden="true"><h1>SmokeMap: Wildfire Smoke Exposure</h1>
+      <button id="revert" type="button" title="Reset basemap, state, layers and view to this map's defaults">Revert</button><button id="copylink" type="button" title="Copy a link with the current basemap, state, layers and view">Copy link</button>
       <span class="sp"></span
       ><label
         >Basemap
@@ -876,7 +877,14 @@ See LICENSE and data-sources-licenses.html.
             (c) =>
               ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" })[c],
           );
-      const P = new URLSearchParams(location.search);
+      const KEYS = ["basemap", "state", "layers", "lat", "lng", "zoom"],
+        CK = "mc-map-params:" + (location.pathname.split("/").pop() || "index");
+      let P = new URLSearchParams(location.search);
+      if (!KEYS.some((k) => P.has(k)))
+        try {
+          let c = new URLSearchParams(localStorage.getItem(CK) || "");
+          if (KEYS.some((k) => c.has(k))) P = c;
+        } catch (_) {}
       const map = L.map("map", { preferCanvas: true }).fitBounds([
           [25.8, -106.7],
           [36.6, -93.5],
@@ -955,6 +963,17 @@ See LICENSE and data-sources-licenses.html.
           );
         a.value = si >= 0 ? si : S.findIndex((x) => x[1] == "TX");
         if (si >= 0 && S[si][1] != "TX") map.fitBounds(bounds());
+        let num = (k) => {
+            let v = P.get(k);
+            return v !== null && v.trim() !== "" && isFinite(+v) ? +v : null;
+          },
+          la = num("lat"),
+          lo = num("lng"),
+          zo = num("zoom"),
+          zok = zo !== null && zo >= 0 && zo <= 19;
+        if (la !== null && lo !== null && Math.abs(la) <= 90 && Math.abs(lo) <= 180)
+          map.setView([la, lo], zok ? zo : map.getZoom(), { animate: false });
+        else if (zok) map.setZoom(zo, { animate: false });
         a.onchange = () => {
           map.fitBounds(bounds());
           loadAll(true);
@@ -1029,9 +1048,9 @@ See LICENSE and data-sources-licenses.html.
             ($(id).onchange = (e) =>
               e.target.checked ? l.addTo(map) : map.removeLayer(l)),
         );
+        const LK = { smoke: "tsm", fires: "tfi", pm25: "tpm", wind: "twi", svi: "tsv" };
         if (P.has("layers")) {
-          let LK = { smoke: "tsm", fires: "tfi", pm25: "tpm", wind: "twi", svi: "tsv" },
-            raw = (P.get("layers") || "").toLowerCase().split(",").map((x) => x.trim()),
+          let raw = (P.get("layers") || "").toLowerCase().split(",").map((x) => x.trim()),
             want = raw.filter((x) => LK[x]);
           if (want.length || raw.every((x) => !x || x == "none"))
             Object.entries(LK).forEach(([k, id]) => {
@@ -1039,6 +1058,83 @@ See LICENSE and data-sources-licenses.html.
               $(id).onchange({ target: $(id) });
             });
         }
+        const snap = () => {
+            let c = map.getCenter();
+            return {
+              basemap: B[+b.value][5],
+              state: S[+a.value][1],
+              layers: Object.keys(LK).filter((k) => $(LK[k]).checked),
+              lat: +c.lat.toFixed(4),
+              lng: +c.lng.toFixed(4),
+              zoom: map.getZoom(),
+            };
+          },
+          qs = (o) =>
+            new URLSearchParams({
+              basemap: o.basemap,
+              state: o.state,
+              layers: o.layers.join(",") || "none",
+              lat: o.lat,
+              lng: o.lng,
+              zoom: o.zoom,
+            }),
+          sync = () => {
+            let q = qs(snap()),
+              u = new URLSearchParams(location.search);
+            KEYS.forEach((k) => u.set(k, q.get(k)));
+            try {
+              history.replaceState(null, "", location.pathname + "?" + u + location.hash);
+            } catch (_) {}
+            try {
+              localStorage.setItem(CK, q.toString());
+            } catch (_) {}
+          },
+          DEF = snap();
+        map.on("moveend", sync);
+        document.addEventListener("change", (e) => {
+          if (e.target === b || e.target === a || Object.values(LK).includes(e.target.id)) sync();
+        });
+        $("revert").onclick = () => {
+          let bi = B.findIndex((x) => x[5] == DEF.basemap),
+            si = S.findIndex((x) => x[1] == DEF.state),
+            chg = +a.value !== si;
+          b.value = bi;
+          set();
+          a.value = si;
+          Object.entries(LK).forEach(([k, id]) => {
+            let w = DEF.layers.includes(k),
+              el = $(id);
+            if (el.checked !== w) {
+              el.checked = w;
+              el.onchange({ target: el });
+            }
+          });
+          map.setView([DEF.lat, DEF.lng], DEF.zoom, { animate: false });
+          if (chg) loadAll(true);
+          sync();
+        };
+        $("copylink").onclick = async (e) => {
+          let btn = e.currentTarget,
+            url = location.href.split(/[?#]/)[0] + "?" + qs(snap()),
+            ok = false;
+          try {
+            await navigator.clipboard.writeText(url);
+            ok = true;
+          } catch (_) {
+            try {
+              let t = document.createElement("textarea");
+              t.value = url;
+              t.style.cssText = "position:fixed;opacity:0";
+              document.body.appendChild(t);
+              t.select();
+              ok = document.execCommand("copy");
+              t.remove();
+            } catch (_) {}
+          }
+          btn.textContent = ok ? "Copied!" : "Copy failed";
+          setTimeout(() => (btn.textContent = "Copy link"), 1500);
+        };
+        sync();
         $("refresh").onclick = () => loadAll(true);
       }
       async function fetchR(url, opt = {}, tries = 3) {
