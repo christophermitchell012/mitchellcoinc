@@ -6,7 +6,7 @@ Interactive, standalone public-data maps for weather, wildfire, earthquakes, dro
 
 Browse: https://mitchellcoinc.com/maps/
 
-The collection contains Maps 00 through 97:
+The collection contains Maps 00 through 98:
 
 - 00 WildfireWatch
 - 01 Flash Flood & River Flood Risk
@@ -106,6 +106,7 @@ The collection contains Maps 00 through 97:
 - 95 U.S. Foreign-Born Population by County
 - 96 U.S. Race and Ethnicity Population by County
 - 97 U.S. Residential Mobility by County
+- 98 U.S. Household Types and Living Alone by County
 
 ## Repository architecture
 
@@ -168,8 +169,9 @@ The approved sequence below governs the next releases. Numbers identify sequence
 | 95 | U.S. Foreign-Born Population by County | U.S. Census Bureau 2020–2024 ACS 5-year summary file | Published; dated same-origin county snapshot |
 | 96 | U.S. Race and Ethnicity Population by County | U.S. Census Bureau 2020–2024 ACS 5-year summary file | Published; dated same-origin county snapshot |
 | 97 | U.S. Residential Mobility by County | U.S. Census Bureau 2020–2024 ACS 5-year summary file | Published; dated same-origin county snapshot |
+| 98 | U.S. Household Types and Living Alone by County | U.S. Census Bureau 2020–2024 ACS 5-year summary file | Published; dated same-origin county snapshot |
 
-This candidate list was rebuilt on 2026-11-05 from the user-supplied `map-roadmap-specs.md`. Previously blocked backlog entries were removed. The proposed Global Hazard Feed was not duplicated because Map 40 already provides the NASA EONET scope. Satellite Overhead Tonight and Nearest Help were omitted because their runtime sources remained inconclusive. Sea-Level Elevation Exposure was omitted because the tested terrain-tile delivery did not provide the browser canvas CORS permission its client-side analysis requires. Avalanche Forecast Zones was omitted because explicit content-reuse terms were not established. The Bike/Scooter Share candidate was deferred on 2026-11-08 after six selected GBFS discovery and data feeds returned no browser CORS permission for the production origin; it did not consume a number. Map 72 therefore used NHTSA's downloadable 2024 FARS annual file rather than the browser-blocked CrashAPI. After that queue was exhausted, Maps 73–97 were independently researched and source-gated on 2026-11-09 through 2026-12-03 using downloadable ACS tables B25070/B25091, B25040, B08301, B27001, B28002, B08201, B25014, B25002/B25004, B25034, B25049, B25053, B23025, B17001, B18101, B15003, C16001, B19013, B25064, B25077, B19083, B21001, B01001, B05002, B03002 and B07003 with official generalized county boundaries. The active candidate queue is again exhausted; the next run must research and source-gate a new non-duplicate proposal without reviving a blocked entry unless the blocking evidence changes.
+This candidate list was rebuilt on 2026-11-05 from the user-supplied `map-roadmap-specs.md`. Previously blocked backlog entries were removed. The proposed Global Hazard Feed was not duplicated because Map 40 already provides the NASA EONET scope. Satellite Overhead Tonight and Nearest Help were omitted because their runtime sources remained inconclusive. Sea-Level Elevation Exposure was omitted because the tested terrain-tile delivery did not provide the browser canvas CORS permission its client-side analysis requires. Avalanche Forecast Zones was omitted because explicit content-reuse terms were not established. The Bike/Scooter Share candidate was deferred on 2026-11-08 after six selected GBFS discovery and data feeds returned no browser CORS permission for the production origin; it did not consume a number. Map 72 therefore used NHTSA's downloadable 2024 FARS annual file rather than the browser-blocked CrashAPI. After that queue was exhausted, Maps 73–98 were independently researched and source-gated on 2026-11-09 through 2026-12-04 using downloadable ACS tables B25070/B25091, B25040, B08301, B27001, B28002, B08201, B25014, B25002/B25004, B25034, B25049, B25053, B23025, B17001, B18101, B15003, C16001, B19013, B25064, B25077, B19083, B21001, B01001, B05002, B03002, B07003 and B11001 with official generalized county boundaries. The active candidate queue is again exhausted; the next run must research and source-gate a new non-duplicate proposal without reviving a blocked entry unless the blocking evidence changes.
 
 Assign each passing candidate the lowest unused map number after checking the published collection. A candidate that fails its source, licensing, CORS, coverage or validation gate does not consume a number.
 
@@ -250,6 +252,7 @@ Assign each passing candidate the lowest unused map number after checking the pu
 - **Map 95:** U.S. Census Bureau 2020–2024 ACS 5-year table B05002, joined to the 2024 1:20,000,000 county cartographic boundary file and stored as a dated same-origin snapshot. The map contains 3,222 counties or county equivalents in the 50 states, D.C. and Puerto Rico. It reports foreign-born counts and shares plus naturalized-citizen and not-a-U.S.-citizen shares within the foreign-born population. The citizenship response categories do not determine immigration status, lawful presence or eligibility; the map is not a current headcount or individual record, and margins of error are not displayed. See `data/map95-source-license.md`.
 - **Map 96:** U.S. Census Bureau 2020–2024 ACS 5-year table B03002, joined to the 2024 1:20,000,000 county cartographic boundary file and stored as a dated same-origin snapshot. The map contains 3,222 counties or county equivalents in the 50 states, D.C. and Puerto Rico. It compares Hispanic or Latino population share and selected non-Hispanic race-alone or multiracial population shares. Race and Hispanic origin are separate self-identification concepts, the five displayed groups are not every published category, and the map is not a current headcount or individual record; margins of error are not displayed. See `data/map96-source-license.md`.
 - **Map 97:** U.S. Census Bureau 2020–2024 ACS 5-year table B07003, joined to the 2024 1:20,000,000 county cartographic boundary file and stored as a dated same-origin snapshot. The map contains 3,222 counties or county equivalents in the 50 states, D.C. and Puerto Rico. It reports residence-one-year-ago categories and a derived total mover share for the population age 1 and over. It is not live moving activity, a displacement or migration-cause dataset, citizenship or immigration status, or an individual record; margins of error are not displayed. See `data/map97-source-license.md`.
+- **Map 98:** U.S. Census Bureau 2020–2024 ACS 5-year table B11001, joined to the 2024 1:20,000,000 county cartographic boundary file and stored as a dated same-origin snapshot. The map contains 3,222 counties or county equivalents in the 50 states, D.C. and Puerto Rico. It reports family, nonfamily, married-couple, no-spouse-present and living-alone household shares. The labels do not establish parenting or partnership status, and living alone is not a measure of loneliness, social isolation or need for assistance; margins of error are not displayed. See `data/map98-source-license.md`.
 
 ## Site/search files
 
